@@ -1,3 +1,4 @@
+import type { Json } from "@/integrations/supabase/types";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -17,10 +18,10 @@ interface AuditLog {
   action: string;
   entity_type: string;
   entity_id: string;
-  metadata_json: any;
+  metadata_json: Json;
   created_at: string;
-  actor_email?: string;
-  actor_name?: string;
+  actor_email?: string | null;
+  actor_name?: string | null;
 }
 
 export default function AuditLogs() {
@@ -204,7 +205,7 @@ export default function AuditLogs() {
                           </p>
                         )}
                         
-                        {log.metadata_json && Object.keys(log.metadata_json).length > 0 && (
+                        {log.metadata_json && typeof log.metadata_json === "object" && Object.keys(log.metadata_json).length > 0 && (
                           <details className="text-xs">
                             <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
                               Détails
