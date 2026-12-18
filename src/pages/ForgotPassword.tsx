@@ -52,7 +52,7 @@ export default function ForgotPassword() {
 
       setEmailSent(true);
       toast.success("Email envoyé ! Vérifiez votre boîte de réception.");
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (error instanceof z.ZodError) {
         toast.error(error.errors[0].message);
       } else {
