@@ -1,3 +1,4 @@
+import { textMetadata } from "@/utils/textMetadata";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,7 +19,7 @@ interface Fiche {
   code: string;
   title: string;
   created_at: string;
-  metadata: any;
+  metadata: Record<string,string>;
   category_id: string | null;
   categories: { name: string } | null;
   profiles: { full_name: string } | null;
@@ -31,7 +32,7 @@ export default function FichesDirectory() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedCampagne, setSelectedCampagne] = useState<string>("all");
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<{id:string;name:string}[]>([]);
 
   useEffect(() => {
     fetchData();
@@ -71,8 +72,8 @@ export default function FichesDirectory() {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      setFiches(data || []);
-    } catch (error: any) {
+      setFiches((data || []).map(fiche=>({...fiche,metadata:textMetadata(fiche.metadata)})));
+    } catch (error: unknown) {
       toast.error("Erreur lors du chargement des fiches");
       console.error(error);
     } finally {
