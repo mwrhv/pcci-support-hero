@@ -1,3 +1,4 @@
+import type { Tables } from "@/integrations/supabase/types";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -31,7 +32,7 @@ import {
 export default function NewTicket() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<Tables<"categories">[]>([]);
   const [userId, setUserId] = useState<string>("");
   const [attachments, setAttachments] = useState<File[]>([]);
   const { isLoading: cameraLoading, photoUri, capturePhoto, selectPhoto, clearPhoto } = useNativeCamera();
@@ -194,7 +195,7 @@ export default function NewTicket() {
           .insert({
             title: validated.title,
             description: validated.description,
-            priority: validated.priority as any,
+            priority: validated.priority as Tables<"tickets">["priority"],
             category_id: validated.categoryId,
             requester_id: userId,
             code: "",
