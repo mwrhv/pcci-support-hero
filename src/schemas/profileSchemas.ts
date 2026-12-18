@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // Regex pour validation téléphone (format international ou local)
-const phoneRegex = /^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,9}$/;
+const phoneRegex = /^[+]?[(]?[0-9]{1,4}[)]?[-\s.]?[(]?[0-9]{1,4}[)]?[-\s.]?[0-9]{1,9}$/;
 
 // Schéma pour la mise à jour du profil
 export const updateProfileSchema = z.object({
