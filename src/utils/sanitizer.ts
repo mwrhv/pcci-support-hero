@@ -19,7 +19,7 @@ const DANGEROUS_CHARS: Record<string, string> = {
  */
 export function escapeHtml(text: string): string {
   if (!text) return '';
-  return text.replace(/[<>"'\/&]/g, (char) => DANGEROUS_CHARS[char] || char);
+  return text.replace(/[<>"'/&]/g, (char) => DANGEROUS_CHARS[char] || char);
 }
 
 /**
@@ -29,7 +29,7 @@ export function sanitizeString(input: string): string {
   if (!input) return '';
   
   // Retire les caractères de contrôle
-  let sanitized = input.replace(/[\x00-\x1F\x7F]/g, '');
+  let sanitized = Array.from(input).filter(char => { const code = char.charCodeAt(0); return code > 31 && code !== 127; }).join('');
   
   // Retire les scripts inline
   sanitized = sanitized.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
@@ -153,7 +153,7 @@ export function deepSanitize<T>(obj: T): T {
   }
   
   if (obj && typeof obj === 'object') {
-    const sanitized: any = {};
+    const sanitized: Record<string, unknown> = Object.create(null);
     for (const [key, value] of Object.entries(obj)) {
       sanitized[key] = deepSanitize(value);
     }
