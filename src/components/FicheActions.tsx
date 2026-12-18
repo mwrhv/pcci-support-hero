@@ -1,3 +1,4 @@
+import { textMetadata } from "@/utils/textMetadata";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,7 +12,7 @@ interface FicheActionsProps {
   ficheData: {
     code: string;
     title: string;
-    metadata: any;
+    metadata: unknown;
     description: string;
   };
 }
@@ -19,7 +20,8 @@ interface FicheActionsProps {
 export function FicheActions({ isOpen, onClose, ficheData }: FicheActionsProps) {
   const [showPrintPreview, setShowPrintPreview] = useState(false);
   const formatFicheContent = () => {
-    const { code, title, metadata, description } = ficheData;
+    const { code, title, description } = ficheData;
+    const metadata = textMetadata(ficheData.metadata);
     
     return `
 FICHE: ${code}
