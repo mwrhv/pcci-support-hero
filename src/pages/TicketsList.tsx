@@ -14,7 +14,7 @@ import { escapeHtml, sanitizeString } from "@/utils/sanitizer";
 
 export default function TicketsList() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [tickets, setTickets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -22,6 +22,7 @@ export default function TicketsList() {
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [overdueOnly, setOverdueOnly] = useState(searchParams.get("overdue") === "true");
 
+  useEffect(() => { setStatusFilter(searchParams.get("status") || "all"); setOverdueOnly(searchParams.get("overdue") === "true"); }, [searchParams]);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30000);
@@ -224,7 +225,7 @@ export default function TicketsList() {
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Button type="button" variant={overdueOnly ? "default" : "outline"} aria-pressed={overdueOnly} onClick={() => setOverdueOnly(!overdueOnly)}>En retard SLA</Button>
-              <Button type="button" variant="ghost" onClick={() => { setSearchTerm(""); setStatusFilter("all"); setPriorityFilter("all"); setOverdueOnly(false); }}>Réinitialiser les filtres</Button>
+              <Button type="button" variant="ghost" onClick={() => { setSearchParams({}); setSearchTerm(""); setStatusFilter("all"); setPriorityFilter("all"); setOverdueOnly(false); }}>Réinitialiser les filtres</Button>
               <span className="text-sm text-muted-foreground" aria-live="polite">{filteredTickets.length} ticket(s) affiché(s)</span>
             </div>
           </CardContent>
