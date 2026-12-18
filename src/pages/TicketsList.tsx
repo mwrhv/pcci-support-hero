@@ -1,3 +1,4 @@
+import type { Tables } from "@/integrations/supabase/types";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,10 +13,11 @@ import { toast } from "sonner";
 import { showError, safeAsync } from "@/utils/errorHandler";
 import { escapeHtml, sanitizeString } from "@/utils/sanitizer";
 
+type Ticket = Omit<Tables<"tickets">,"status"|"priority"> & {status:string;priority:string;requester:{full_name:string}|null;assignee:{full_name:string}|null;category:{name:string}|null};
 export default function TicketsList() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [tickets, setTickets] = useState<any[]>([]);
+  const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState(searchParams.get("status") || "all");
@@ -31,7 +33,7 @@ export default function TicketsList() {
   useEffect(() => {
     fetchTickets();
   }, [statusFilter, priorityFilter]);
-  const isOverdue = (ticket: any) => Boolean(ticket.due_at && !["Resolved", "Closed", "Canceled"].includes(ticket.status) && new Date(ticket.due_at).getTime() < now);
+  const isOverdue = (ticket: Ticket) => Boolean(ticket.due_at && !["Resolved", "Closed", "Canceled"].includes(ticket.status) && new Date(ticket.due_at).getTime() < now);
 
   const fetchTickets = async () => {
     try {
@@ -57,11 +59,11 @@ export default function TicketsList() {
         .order("created_at", { ascending: false });
 
       if (statusFilter !== "all") {
-        query = query.eq("status", statusFilter as any);
+        query = query.eq("status", statusFilter as Tables<"tickets">["status"]);
       }
 
       if (priorityFilter !== "all") {
-        query = query.eq("priority", priorityFilter as any);
+        query = query.eq("priority", priorityFilter as Tables<"tickets">["priority"]);
       }
 
 
@@ -110,7 +112,7 @@ export default function TicketsList() {
   const filteredTickets = tickets.filter((ticket) => {
     if (overdueOnly && !isOverdue(ticket)) return false;
     if (!term) return true;
-    const metadata = ticket.metadata && typeof ticket.metadata === "object" ? ticket.metadata : {};
+    const metadata = ticket.metadata && typeof ticket.metadata === "object" && !Array.isArray(ticket.metadata) ? ticket.metadata : {};
     const values = [ticket.id, ticket.code, ticket.title, ticket.requester?.full_name,
       ticket.assignee?.full_name, [metadata.prenom, metadata.nom].filter(Boolean).join(" "),
       ...Object.values(metadata).filter(value => typeof value === "string" || typeof value === "number")];
