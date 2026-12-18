@@ -4,7 +4,7 @@ import { Smartphone } from 'lucide-react';
 import { isNative, getAppInfo } from '@/lib/capacitor-native';
 
 export const NativeStatusBadge = () => {
-  const [appInfo, setAppInfo] = useState<any>(null);
+  const [appInfo, setAppInfo] = useState<Awaited<ReturnType<typeof getAppInfo>> | null>(null);
 
   useEffect(() => {
     const loadAppInfo = async () => {
