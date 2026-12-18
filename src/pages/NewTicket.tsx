@@ -198,7 +198,7 @@ export default function NewTicket() {
             category_id: validated.categoryId,
             requester_id: userId,
             code: "",
-            metadata: { attachments: uploadedFiles },
+            metadata: { attachments: uploadedFiles, prenom: String(formData.get("prenom") ?? "").trim().slice(0, 254), nom: String(formData.get("nom") ?? "").trim().slice(0, 254), telephone: String(formData.get("telephone") ?? "").trim().slice(0, 254), matricule: String(formData.get("matricule") ?? "").trim().slice(0, 254), email: String(formData.get("email") ?? "").trim().slice(0, 254), departement: String(formData.get("departement") ?? "").trim().slice(0, 254), place: String(formData.get("place") ?? "").trim().slice(0, 254), telephoneTLT: String(formData.get("telephoneTLT") ?? "").trim().slice(0, 254), sim: String(formData.get("sim") ?? "").trim().slice(0, 254), dateIntervention: String(formData.get("dateIntervention") ?? "").trim().slice(0, 254) },
           })
           .select()
           .single();
@@ -290,6 +290,21 @@ export default function NewTicket() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
+              <fieldset className="rounded-lg border p-4 space-y-4" disabled={loading}>
+                <legend className="px-2 font-semibold">Informations du demandeur et intervention</legend>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2"><Label htmlFor="prenom">Prénom</Label><Input id="prenom" name="prenom" type="text" maxLength={254} /></div>
+                  <div className="space-y-2"><Label htmlFor="nom">Nom</Label><Input id="nom" name="nom" type="text" maxLength={254} /></div>
+                  <div className="space-y-2"><Label htmlFor="telephone">Téléphone</Label><Input id="telephone" name="telephone" type="tel" maxLength={254} /></div>
+                  <div className="space-y-2"><Label htmlFor="matricule">Matricule</Label><Input id="matricule" name="matricule" type="text" maxLength={254} /></div>
+                  <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" maxLength={254} /></div>
+                  <div className="space-y-2"><Label htmlFor="departement">Département</Label><Input id="departement" name="departement" type="text" maxLength={254} /></div>
+                  <div className="space-y-2"><Label htmlFor="place">Place / Poste</Label><Input id="place" name="place" type="text" maxLength={254} /></div>
+                  <div className="space-y-2"><Label htmlFor="telephoneTLT">Téléphone TLT</Label><Input id="telephoneTLT" name="telephoneTLT" type="tel" maxLength={254} /></div>
+                  <div className="space-y-2"><Label htmlFor="sim">Numéro SIM</Label><Input id="sim" name="sim" type="text" maxLength={254} /></div>
+                  <div className="space-y-2"><Label htmlFor="dateIntervention">Date d’intervention</Label><Input id="dateIntervention" name="dateIntervention" type="date" maxLength={254} /></div>
+                </div>
+              </fieldset>
               <div className="space-y-2">
                 <Label htmlFor="title">Titre *</Label>
                 <Input
@@ -302,7 +317,7 @@ export default function NewTicket() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="description">Description *</Label>
+                <Label htmlFor="description">Motif / description * </Label>
                 <Textarea
                   id="description"
                   name="description"
