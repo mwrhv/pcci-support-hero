@@ -1,6 +1,6 @@
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { PushNotifications } from '@capacitor/push-notifications';
-import { Haptics, ImpactStyle } from '@capacitor/haptics';
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { App } from '@capacitor/app';
@@ -61,8 +61,8 @@ export const initPushNotifications = async () => {
     await PushNotifications.register();
 
     // Listen for registration
-    PushNotifications.addListener('registration', (token) => {
-      console.log('Push registration success, token: ' + token.value);
+    PushNotifications.addListener('registration', () => {
+      console.log('Push registration success');
     });
 
     // Listen for registration errors
@@ -98,7 +98,7 @@ export const hapticImpact = async (style: ImpactStyle = ImpactStyle.Medium) => {
 export const hapticNotification = async (type: 'success' | 'warning' | 'error' = 'success') => {
   if (!isNative()) return;
   try {
-    await Haptics.notification({ type: type.toUpperCase() as any });
+    await Haptics.notification({ type: {success: NotificationType.Success, warning: NotificationType.Warning, error: NotificationType.Error}[type] });
   } catch (error) {
     console.error('Error triggering haptic notification:', error);
   }
