@@ -14,11 +14,11 @@ const Statistics = () => {
     totalUsers: 0,
     activeUsers: 0,
     totalTickets: 0,
-    ticketsByStatus: [] as any[],
-    ticketsByPriority: [] as any[],
-    ticketsByCategory: [] as any[],
-    recentActivities: [] as any[],
-    ticketsOverTime: [] as any[],
+    ticketsByStatus: [] as {name:string;value:number}[],
+    ticketsByPriority: [] as {name:string;value:number}[],
+    ticketsByCategory: [] as {name:string;value:number}[],
+    recentActivities: [] as {id:string;action:string;entity_type:string;created_at:string}[],
+    ticketsOverTime: [] as {date:string;tickets:number}[],
   });
 
   useEffect(() => {
@@ -61,10 +61,10 @@ const Statistics = () => {
       const totalTickets = tickets?.length || 0;
 
       // Group tickets by status
-      const statusGroups = tickets?.reduce((acc: any, ticket: any) => {
+      const statusGroups = tickets?.reduce<Record<string,number>>((acc, ticket) => {
         acc[ticket.status] = (acc[ticket.status] || 0) + 1;
         return acc;
-      }, {});
+      }, Object.create(null));
 
       const ticketsByStatus = Object.entries(statusGroups || {}).map(([name, value]) => ({
         name: sanitizeString(name),
@@ -72,10 +72,10 @@ const Statistics = () => {
       }));
 
       // Group tickets by priority
-      const priorityGroups = tickets?.reduce((acc: any, ticket: any) => {
+      const priorityGroups = tickets?.reduce<Record<string,number>>((acc, ticket) => {
         acc[ticket.priority] = (acc[ticket.priority] || 0) + 1;
         return acc;
-      }, {});
+      }, Object.create(null));
 
       const ticketsByPriority = Object.entries(priorityGroups || {}).map(([name, value]) => ({
         name: sanitizeString(name),
@@ -92,12 +92,12 @@ const Statistics = () => {
       }, "Chargement des catégories");
 
       // Group tickets by category
-      const categoryGroups = tickets?.reduce((acc: any, ticket: any) => {
+      const categoryGroups = tickets?.reduce<Record<string,number>>((acc, ticket) => {
         const category = categories?.find(c => c.id === ticket.category_id);
         const categoryName = category?.name || "Non catégorisé";
         acc[categoryName] = (acc[categoryName] || 0) + 1;
         return acc;
-      }, {});
+      }, Object.create(null));
 
       const ticketsByCategory = Object.entries(categoryGroups || {}).map(([name, value]) => ({
         name: sanitizeString(name),
