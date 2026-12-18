@@ -22,6 +22,7 @@ export default function Dashboard() {
   });
   const [recentTickets, setRecentTickets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [metricsFailed, setMetricsFailed] = useState(false);
   const [profile, setProfile] = useState<any>(null);
   const [isSupervisor, setIsSupervisor] = useState(false);
 
@@ -92,6 +93,9 @@ export default function Dashboard() {
           .not("status", "in", '("Resolved","Closed","Canceled")')
       ]);
 
+      for (const result of [myTickets, newTickets, inProgress, resolved, overdue]) {
+        if (result.error) throw result.error;
+      }
       return {
         myTickets: myTickets.count || 0,
         newTickets: newTickets.count || 0,
@@ -102,8 +106,10 @@ export default function Dashboard() {
     }, "Chargement des métriques");
 
     if (metricsError) {
+      setMetricsFailed(true);
       showError(metricsError);
     } else if (metricsData) {
+      setMetricsFailed(false);
       setMetrics(metricsData);
     }
 
@@ -214,7 +220,7 @@ export default function Dashboard() {
               <CardDescription>Cliquez ci-dessous pour créer un nouveau ticket</CardDescription>
             </CardHeader>
             <CardContent className="flex justify-center py-8">
-              <Button onClick={() => navigate("/tickets/new")} size="lg" className="h-24 px-12">
+              <Button onClick={() => navigate("/tickets/new")} size="lg" className="h-24 px-4 sm:px-12 max-w-full">
                 <Plus className="mr-2 h-6 w-6" />
                 <span className="text-xl">Nouveau ticket</span>
               </Button>
@@ -223,14 +229,15 @@ export default function Dashboard() {
         ) : (
           <>
             {/* Metrics Cards */}
+            {metricsFailed && <p role="alert" className="mb-4 text-destructive">Les indicateurs sont indisponibles. Actualisez la page pour réessayer.</p>}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
           <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate("/tickets")}>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Mes Tickets</CardTitle>
+              <CardTitle className="text-sm font-medium">Tickets accessibles</CardTitle>
               <Ticket className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{metrics.myTickets}</div>
+              <div className="text-2xl font-bold">{metricsFailed ? "—" : metrics.myTickets}</div>
             </CardContent>
           </Card>
 
@@ -240,7 +247,7 @@ export default function Dashboard() {
               <Clock className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{metrics.newTickets}</div>
+              <div className="text-2xl font-bold">{metricsFailed ? "—" : metrics.newTickets}</div>
             </CardContent>
           </Card>
 
@@ -250,7 +257,7 @@ export default function Dashboard() {
               <AlertTriangle className="h-4 w-4 text-warning" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{metrics.inProgress}</div>
+              <div className="text-2xl font-bold">{metricsFailed ? "—" : metrics.inProgress}</div>
             </CardContent>
           </Card>
 
@@ -260,7 +267,7 @@ export default function Dashboard() {
               <CheckCircle2 className="h-4 w-4 text-success" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{metrics.resolved}</div>
+              <div className="text-2xl font-bold">{metricsFailed ? "—" : metrics.resolved}</div>
             </CardContent>
           </Card>
 
@@ -270,7 +277,7 @@ export default function Dashboard() {
               <XCircle className="h-4 w-4 text-accent" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-accent">{metrics.overdue}</div>
+              <div className="text-2xl font-bold text-accent">{metricsFailed ? "—" : metrics.overdue}</div>
             </CardContent>
           </Card>
         </div>
@@ -279,7 +286,7 @@ export default function Dashboard() {
         <Card>
           <CardHeader>
             <CardTitle>Tickets récents</CardTitle>
-            <CardDescription>Vos 5 derniers tickets</CardDescription>
+            <CardDescription>5 derniers tickets accessibles</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -291,12 +298,12 @@ export default function Dashboard() {
                 recentTickets.map((ticket) => (
                   <div
                     key={ticket.id}
-                    className="flex items-center justify-between p-4 rounded-lg border border-border hover:bg-accent/5 cursor-pointer transition-colors"
+                    className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between p-4 rounded-lg border border-border hover:bg-accent/5 cursor-pointer transition-colors"
                     onClick={() => navigate(`/tickets/${ticket.id}`)}
                   >
                     <div className="space-y-1 flex-1">
                       <p className="text-lg font-semibold" dangerouslySetInnerHTML={{ __html: escapeHtml(ticket.title) }} />
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <p className="text-xs text-muted-foreground" dangerouslySetInnerHTML={{ __html: escapeHtml(ticket.code) }} />
                         <Badge className={getPriorityColor(ticket.priority)} variant="secondary">
                           {ticket.priority}
