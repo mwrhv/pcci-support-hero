@@ -18,7 +18,7 @@ import { NativeStatusBadge } from "@/components/NativeStatusBadge";
 
 export const Navbar = () => {
   const navigate = useNavigate();
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<import("@/integrations/supabase/types").Tables<"profiles"> | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSupervisorOrAdmin, setIsSupervisorOrAdmin] = useState(false);
 
