@@ -22,6 +22,23 @@ export default function TicketDetail() {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [takingCharge, setTakingCharge] = useState(false);
   const [resolving, setResolving] = useState(false);
+  const [history, setHistory] = useState<{id:string; body:string|null; created_at:string; type:string}[]>([]);
+  const [historyError, setHistoryError] = useState(false);
+  const [note, setNote] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
+  const loadHistory = async (ticketId: string) => {
+    const {data,error} = await supabase.from("ticket_updates").select("id,body,created_at,type").eq("ticket_id",ticketId).order("created_at",{ascending:false});
+    setHistoryError(Boolean(error)); setHistory(error ? [] : data || []);
+  };
+  const addNote = async () => {
+    if (!currentUser || !ticket || !note.trim() || savingNote) return;
+    setSavingNote(true);
+    try {
+      const {error} = await supabase.from("ticket_updates").insert({ticket_id:ticket.id,author_id:currentUser.id,type:"comment",body:note.trim()});
+      if(error) throw error;
+      setNote(""); await loadHistory(ticket.id); toast.success("Compte rendu enregistré");
+    } catch(error) { showError(error,"Enregistrement du compte rendu"); } finally {setSavingNote(false);}
+  };
 
   useEffect(() => {
     if (!id) return;
@@ -65,6 +82,7 @@ export default function TicketDetail() {
 
       if (ticketData) {
         setTicket(ticketData);
+        await loadHistory(ticketData.id);
       }
       
       setLoading(false);
@@ -583,6 +601,11 @@ export default function TicketDetail() {
               </div>
             )}
 
+            <section className="space-y-3 border-t pt-5">
+              <h3 className="font-semibold text-lg">Historique des interventions</h3>
+              {historyError ? <p role="alert">Historique indisponible.</p> : history.length === 0 ? <p className="text-sm text-muted-foreground">Aucune intervention enregistrée.</p> : history.map(entry => <div key={entry.id} className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">{new Date(entry.created_at).toLocaleString("fr-FR")} · {entry.type}</p><p className="whitespace-pre-wrap break-words text-sm">{entry.body}</p></div>)}
+              {currentUser && <div className="space-y-2"><label htmlFor="intervention-note" className="text-sm font-medium">Compte rendu / commentaire visible aux utilisateurs autorisés sur ce ticket</label><textarea id="intervention-note" className="w-full rounded-md border bg-background p-3" rows={4} maxLength={4000} value={note} onChange={e=>setNote(e.target.value)} /><Button disabled={savingNote || !note.trim()} onClick={addNote}>{savingNote ? "Enregistrement..." : "Enregistrer le compte rendu"}</Button></div>}
+            </section>
             {/* Description */}
             <div>
               <h3 className="font-semibold text-lg mb-3">Description</h3>
