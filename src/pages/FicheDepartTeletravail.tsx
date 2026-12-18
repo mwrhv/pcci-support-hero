@@ -1,3 +1,4 @@
+import type { Tables } from "@/integrations/supabase/types";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -70,9 +71,9 @@ export default function FicheDepartTeletravail() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [userId, setUserId] = useState<string>("");
-  const [userProfile, setUserProfile] = useState<any>(null);
+  const [userProfile, setUserProfile] = useState<Tables<"profiles"> | null>(null);
   const [showActions, setShowActions] = useState(false);
-  const [createdFiche, setCreatedFiche] = useState<any>(null);
+  const [createdFiche, setCreatedFiche] = useState<Tables<"tickets"> | null>(null);
   const [dateDepart, setDateDepart] = useState<Date>();
 
   useEffect(() => {
@@ -209,8 +210,8 @@ export default function FicheDepartTeletravail() {
           .insert({
             title: title,
             description: validated.description,
-            priority: "Medium" as any,
-            status: "Resolved" as any,
+            priority: "Medium",
+            status: "Resolved",
             requester_id: userId,
             category_id: categoryData.id,
             code: "",
@@ -242,7 +243,7 @@ export default function FicheDepartTeletravail() {
       setCreatedFiche(ticketData);
       setShowActions(true);
       toast.success("Fiche créée avec succès!");
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (error instanceof z.ZodError) {
         toast.error(error.errors[0].message);
       } else {
