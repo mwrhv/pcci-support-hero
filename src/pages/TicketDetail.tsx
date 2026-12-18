@@ -1,3 +1,4 @@
+import type { User } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,7 +20,7 @@ export default function TicketDetail() {
   const [ticket, setTicket] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [showPrintPreview, setShowPrintPreview] = useState(false);
-  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [takingCharge, setTakingCharge] = useState(false);
   const [resolving, setResolving] = useState(false);
   const [history, setHistory] = useState<{id:string; body:string|null; created_at:string; type:string}[]>([]);
@@ -249,7 +250,7 @@ export default function TicketDetail() {
       if (data) {
         setTicket(data);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
       toast.error("Erreur lors de la résolution du ticket");
     } finally {
