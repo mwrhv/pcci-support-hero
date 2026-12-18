@@ -36,9 +36,9 @@ export const AuthGuard = ({ children }: AuthGuardProps) => {
     const isPublicRoute = publicRoutes.includes(location.pathname);
     
     if (!loading && !session && !isPublicRoute) {
-      navigate("/auth");
+      navigate("/auth", { replace: true });
     } else if (!loading && session && location.pathname === "/auth") {
-      navigate("/");
+      navigate("/", { replace: true });
     }
   }, [session, loading, navigate, location.pathname]);
 
@@ -52,6 +52,10 @@ export const AuthGuard = ({ children }: AuthGuardProps) => {
       </div>
     );
   }
+
+  const isPublicRoute = ["/auth", "/forgot-password", "/reset-password"].includes(location.pathname);
+  if (!session && !isPublicRoute) return null;
+  if (session && location.pathname === "/auth") return null;
 
   return <>{children}</>;
 };
