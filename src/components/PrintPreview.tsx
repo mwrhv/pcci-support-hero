@@ -1,3 +1,4 @@
+import { textMetadata } from "@/utils/textMetadata";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Printer, X } from "lucide-react";
@@ -12,7 +13,7 @@ interface PrintPreviewProps {
   ficheData: {
     code: string;
     title: string;
-    metadata: any;
+    metadata: unknown;
     description: string;
     status?: string;
     priority?: string;
@@ -26,7 +27,7 @@ interface PrintPreviewProps {
 }
 
 export function PrintPreview({ isOpen, onClose, ficheData }: PrintPreviewProps) {
-  const metadata = ficheData.metadata || {};
+  const metadata = textMetadata(ficheData.metadata);
   const componentRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = useReactToPrint({
