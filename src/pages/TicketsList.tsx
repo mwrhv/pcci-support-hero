@@ -101,11 +101,20 @@ export default function TicketsList() {
     }
   };
 
-  const filteredTickets = tickets.filter(
-    (ticket) =>
-      ticket.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      ticket.title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const normalize = (value: unknown) => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const normalizePhone = (value: unknown) => String(value ?? "").replace(/\D/g, "").replace(/^221(?=\d{9}$)/, "");
+  const term = normalize(searchTerm);
+  const phoneTerm = /^[+\d\s().-]+$/.test(searchTerm.trim()) ? normalizePhone(searchTerm) : "";
+  const filteredTickets = tickets.filter((ticket) => {
+    if (!term) return true;
+    const metadata = ticket.metadata && typeof ticket.metadata === "object" ? ticket.metadata : {};
+    const values = [ticket.id, ticket.code, ticket.title, ticket.requester?.full_name,
+      ticket.assignee?.full_name, [metadata.prenom, metadata.nom].filter(Boolean).join(" "),
+      ...Object.values(metadata).filter(value => typeof value === "string" || typeof value === "number")];
+    return values.some(value => normalize(value).includes(term)) ||
+      Boolean(phoneTerm && Object.entries(metadata).some(([key, value]) =>
+        /tel|phone|sim|numero/i.test(key) && normalizePhone(value).includes(phoneTerm)));
+  });
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -151,7 +160,7 @@ export default function TicketsList() {
       <Navbar />
       
       <div className="container mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-8">
+        <div className="flex flex-col sm:flex-row gap-4 sm:justify-between sm:items-center mb-8">
           <div>
             <h1 className="text-3xl font-bold">Mes Tickets</h1>
             <p className="text-muted-foreground mt-1">
@@ -177,7 +186,7 @@ export default function TicketsList() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Rechercher par code ou titre..."
+                  placeholder="Nom, téléphone, SIM, ID, titre..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -228,12 +237,12 @@ export default function TicketsList() {
                     className="p-6 hover:bg-accent/5 cursor-pointer transition-colors"
                     onClick={() => navigate(`/tickets/${ticket.id}`)}
                   >
-                    <div className="flex items-start justify-between">
+                    <div className="flex flex-col sm:flex-row gap-3 sm:items-start sm:justify-between">
                       <div className="space-y-2 flex-1">
                         <p className="text-lg font-semibold">
                           <span dangerouslySetInnerHTML={{ __html: escapeHtml(ticket.title) }} />
                         </p>
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
                           <p className="text-xs text-muted-foreground">
                             <span dangerouslySetInnerHTML={{ __html: escapeHtml(ticket.code) }} />
                           </p>
@@ -244,7 +253,7 @@ export default function TicketsList() {
                             <span dangerouslySetInnerHTML={{ __html: escapeHtml(ticket.status.replace("_", " ")) }} />
                           </Badge>
                         </div>
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                           <span>Catégorie: <span dangerouslySetInnerHTML={{ __html: escapeHtml(ticket.category?.name || "Non classé") }} /></span>
                           <span>•</span>
                           <span>Assigné à: <span dangerouslySetInnerHTML={{ __html: escapeHtml(ticket.assignee?.full_name || "Non assigné") }} /></span>
