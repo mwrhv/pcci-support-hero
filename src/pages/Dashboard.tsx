@@ -1,3 +1,4 @@
+import type { Tables } from "@/integrations/supabase/types";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,10 +21,10 @@ export default function Dashboard() {
     resolved: 0,
     overdue: 0,
   });
-  const [recentTickets, setRecentTickets] = useState<any[]>([]);
+  const [recentTickets, setRecentTickets] = useState<(Tables<"tickets"> & {requester:{full_name:string|null}|null;assignee:{full_name:string|null}|null;category:{name:string|null}|null})[]>([]);
   const [loading, setLoading] = useState(true);
   const [metricsFailed, setMetricsFailed] = useState(false);
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<Tables<"profiles"> | null>(null);
   const [isSupervisor, setIsSupervisor] = useState(false);
 
   useEffect(() => {
