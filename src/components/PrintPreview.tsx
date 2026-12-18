@@ -56,7 +56,7 @@ export function PrintPreview({ isOpen, onClose, ficheData }: PrintPreviewProps) 
         </div>
 
         {/* Zone d'impression */}
-        <div ref={componentRef} className="bg-white p-6">
+        <div ref={componentRef} className="bg-white text-gray-900 p-3 sm:p-6">
           <style>
             {`
               @media print {
@@ -79,7 +79,7 @@ export function PrintPreview({ isOpen, onClose, ficheData }: PrintPreviewProps) 
             <img src={pcciLogo} alt="PCCI Logo" className="h-12 w-auto" />
             <div className="text-right">
               <h1 className="text-lg font-bold text-gray-900 mb-0.5">
-                {metadata.type || "Fiche"}
+                {metadata.type || "Fiche d’assistance PCCI"}
               </h1>
               <p className="text-xs text-gray-600">
                 Réf: <span className="font-semibold">{ficheData.code}</span>
@@ -195,6 +195,7 @@ export function PrintPreview({ isOpen, onClose, ficheData }: PrintPreviewProps) 
             </div>
           )}
 
+          <div className="mb-3"><h2 className="text-sm font-bold text-gray-900 mb-2">Suivi de l’assistance</h2><div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{[["Statut", ficheData.status], ["Priorité", ficheData.priority], ...[["Matricule", metadata.matricule], ["Téléphone TLT", metadata.telephoneTLT], ["Numéro SIM", metadata.sim || metadata.numero_sim], ["Date d’intervention", metadata.dateIntervention]]].filter(([,value]) => typeof value === "string" && value).map(([label,value]) => <div key={label} className="border border-gray-200 rounded p-2 break-words"><p className="text-xs font-semibold text-gray-600">{label}</p><p className="text-xs text-gray-900">{value}</p></div>)}</div></div>
           {/* Informations de démission (si présentes) */}
           {(metadata.date_demission || metadata.motif) && (
             <div className="mb-3">
@@ -213,7 +214,7 @@ export function PrintPreview({ isOpen, onClose, ficheData }: PrintPreviewProps) 
                 {metadata.motif && (
                   <div className="border border-gray-200 rounded p-1.5">
                     <p className="text-xs font-semibold text-gray-600">Motif</p>
-                    <p className="text-xs text-gray-900 line-clamp-2">{metadata.motif}</p>
+                    <p className="text-xs text-gray-900 whitespace-pre-wrap break-words">{metadata.motif}</p>
                   </div>
                 )}
               </div>
