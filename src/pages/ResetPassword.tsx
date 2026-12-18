@@ -85,7 +85,7 @@ export default function ResetPassword() {
 
       toast.success("Mot de passe réinitialisé avec succès !");
       navigate("/auth");
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (error instanceof z.ZodError) {
         toast.error(error.errors[0].message);
       } else {
