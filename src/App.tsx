@@ -18,6 +18,7 @@ import TicketDetail from "./pages/TicketDetail";
 import AdminUsers from "./pages/AdminUsers";
 import AuditLogs from "./pages/AuditLogs";
 import DatabaseSettings from "./pages/DatabaseSettings";
+import SlaSettings from "./pages/SlaSettings";
 import Statistics from "./pages/Statistics";
 import Profile from "./pages/Profile";
 import GensarkAnalysis from "./pages/GensarkAnalysis";
@@ -49,6 +50,7 @@ const App = () => (
             <Route path="/fiche-depart-teletravail" element={<FicheDepartTeletravail />} />
             <Route path="/fiche-demission" element={<FicheDemission />} />
             <Route path="/fiches" element={<FichesDirectory />} />
+            <Route path="/admin/sla" element={<SlaSettings />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/logs" element={<AuditLogs />} />
             <Route path="/admin/database" element={<DatabaseSettings />} />
