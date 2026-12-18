@@ -95,7 +95,10 @@ export default function TicketDetail() {
           status: "In_Progress",
           assignee_id: currentUser.id,
         })
-        .eq("id", ticket.id);
+        .eq("id", ticket.id)
+        .eq("status", "New")
+        .is("assignee_id", null)
+        .select("id").single();
 
       if (result.error) throw result.error;
       return result.data;
@@ -187,7 +190,9 @@ export default function TicketDetail() {
           status: "Resolved",
           resolved_at: new Date().toISOString(),
         })
-        .eq("id", ticket.id);
+        .eq("id", ticket.id)
+        .eq("status", "In_Progress")
+        .select("id").single();
 
       if (error) throw error;
 
@@ -256,13 +261,13 @@ export default function TicketDetail() {
       <Navbar />
       
       <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between mb-6">
           <Button variant="ghost" onClick={() => navigate(-1)}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             Retour
           </Button>
           
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {ticket.status === "New" && !ticket.assignee_id && currentUser && currentUser.id !== ticket.requester_id && (
               <Button 
                 variant="default" 
@@ -470,6 +475,7 @@ export default function TicketDetail() {
               </div>
             )}
 
+            <div><h3 className="font-semibold text-lg mb-3">Suivi de l’intervention</h3><div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{[["Matricule", metadata.matricule], ["Téléphone TLT", metadata.telephoneTLT], ["Numéro SIM", metadata.sim || metadata.numero_sim], ["Date d’intervention", metadata.dateIntervention]].filter(([,value]) => typeof value === "string" && value).map(([label,value]) => <div key={label}><p className="text-sm text-muted-foreground">{label}</p><p className="font-medium break-words">{value}</p></div>)}</div></div>
             {/* Informations de démission */}
             {(metadata.date_demission || metadata.motif) && (
               <div>
