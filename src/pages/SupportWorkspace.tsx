@@ -1,0 +1,32 @@
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Navbar } from "@/components/Navbar";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+type Row = {id:string;code:string;title:string;status:string;priority:string;created_at:string;due_at:string|null;resolved_at:string|null};
+const terminal = ["Resolved","Closed","Canceled"];
+const csvCell = (value: unknown) => {
+  const s = String(value ?? "");
+  return '"' + (/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(s) ? "'" + s : s).replace(/"/g,'""') + '"';
+};
+export default function SupportWorkspace(){
+  const reports = useLocation().pathname === "/reports";
+  const [rows,setRows]=useState<Row[]>([]);
+  const [state,setState]=useState("loading");
+  const [filter,setFilter]=useState("all");
+  const [from,setFrom]=useState("");
+  const [to,setTo]=useState("");
+  useEffect(()=>{let active=true;setState("loading");setRows([]);void(async()=>{
+    const {data:{user},error:authError}=await supabase.auth.getUser();
+    if(authError || !user) throw Error("Authentification requise");
+    let query=supabase.from("tickets").select("id,code,title,status,priority,created_at,due_at,resolved_at").order("created_at",{ascending:false}).limit(1000);
+    if(!reports) query=query.eq("assignee_id",user.id);
+    const {data,error}=await query;
+    if(error) throw error;
+    if(active){setRows(data || []);setState("ready");}
+  })().catch(()=>{if(active)setState("error");});return()=>{active=false;};},[reports]);
+  const overdue=(r:Row)=>!terminal.includes(r.status)&&!!r.due_at&&Date.parse(r.due_at)<Date.now();
+  const visible=rows.filter(r=>{const day=r.created_at.slice(0,10);return (!from||day>=from)&&(!to||day<=to)&&(filter==="all"||(filter==="overdue"?overdue(r):filter==="open"?!terminal.includes(r.status):terminal.includes(r.status)));});
+  const exportCsv=()=>{const csv=[["Référence","Titre","Statut","Priorité","Création","Échéance","Résolution"],...visible.map(r=>[r.code,r.title,r.status,r.priority,r.created_at,r.due_at,r.resolved_at])].map(row=>row.map(csvCell).join(";")).join("\r\n");const url=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="pcci-helpdesk.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  return <div className="min-h-screen bg-background"><Navbar/><main className="container mx-auto px-4 py-8 space-y-6"><header><h1 className="text-3xl font-bold tracking-tight">{reports?"Rapports et exports":"Espace technicien"}</h1><p className="text-muted-foreground">{reports?"Tickets accessibles selon vos autorisations":"Tickets qui vous sont affectés"}</p></header>{state==="loading"?<p role="status">Chargement...</p>:state==="error"?<p role="alert">Impossible de charger les tickets.</p>:<><div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[["Total",rows.length],["Ouverts",rows.filter(r=>!terminal.includes(r.status)).length],["En retard",rows.filter(overdue).length],["Terminés",rows.filter(r=>terminal.includes(r.status)).length]].map(([label,n])=><div key={label} className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="text-3xl font-bold">{n}</p></div>)}</div><p className="text-xs text-muted-foreground">Périmètre : au maximum les 1 000 derniers tickets accessibles, dates UTC.</p><div className="flex flex-wrap items-end gap-3"><label className="text-sm">Du<input className="block border rounded-md bg-background p-2" type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label className="text-sm">Au<input className="block border rounded-md bg-background p-2" type="date" value={to} onChange={e=>setTo(e.target.value)}/></label><label className="text-sm">Statut<select className="block border rounded-md bg-background p-2" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tous</option><option value="open">Ouverts</option><option value="overdue">En retard</option><option value="done">Terminés</option></select></label>{reports&&<Button onClick={exportCsv} disabled={!visible.length}>Exporter CSV (Excel)</Button>}</div><div className="rounded-xl border bg-card divide-y">{visible.length===0?<p className="p-6 text-muted-foreground">Aucun ticket.</p>:visible.map(r=><Link key={r.id} to={"/tickets/"+r.id} className="block p-4 hover:bg-muted"><div className="flex flex-wrap justify-between gap-2"><span className="font-semibold break-words">{r.title}</span><span className={overdue(r)?"text-destructive font-medium":"text-muted-foreground"}>{overdue(r)?"En retard SLA":r.status}</span></div><p className="text-sm text-muted-foreground">{r.code} · {r.priority}</p></Link>)}</div></>}</main></div>;
+}
