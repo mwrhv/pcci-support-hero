@@ -164,8 +164,8 @@ export default function Auth() {
           email,
           "Trop de tentatives de connexion. Réessayez dans quelques minutes."
         );
-      } catch (rateLimitError: any) {
-        toast.error(rateLimitError.message, {
+      } catch (rateLimitError: unknown) {
+        toast.error(rateLimitError instanceof Error ? rateLimitError.message : "Connexion temporairement limitée", {
           duration: 10000,
           icon: <ShieldAlert className="h-5 w-5 text-destructive" />
         });
