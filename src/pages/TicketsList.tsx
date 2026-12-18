@@ -22,9 +22,15 @@ export default function TicketsList() {
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [overdueOnly, setOverdueOnly] = useState(searchParams.get("overdue") === "true");
 
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
   useEffect(() => {
     fetchTickets();
-  }, [statusFilter, priorityFilter, overdueOnly]);
+  }, [statusFilter, priorityFilter]);
+  const isOverdue = (ticket: any) => Boolean(ticket.due_at && !["Resolved", "Closed", "Canceled"].includes(ticket.status) && new Date(ticket.due_at).getTime() < now);
 
   const fetchTickets = async () => {
     try {
@@ -57,11 +63,6 @@ export default function TicketsList() {
         query = query.eq("priority", priorityFilter as any);
       }
 
-      if (overdueOnly) {
-        query = query
-          .lt("due_at", new Date().toISOString())
-          .not("status", "in", '("Resolved","Closed","Canceled")');
-      }
 
       // Execute query with error handling
       const { data, error: ticketsError } = await safeAsync(async () => {
@@ -106,6 +107,7 @@ export default function TicketsList() {
   const term = normalize(searchTerm);
   const phoneTerm = /^[+\d\s().-]+$/.test(searchTerm.trim()) ? normalizePhone(searchTerm) : "";
   const filteredTickets = tickets.filter((ticket) => {
+    if (overdueOnly && !isOverdue(ticket)) return false;
     if (!term) return true;
     const metadata = ticket.metadata && typeof ticket.metadata === "object" ? ticket.metadata : {};
     const values = [ticket.id, ticket.code, ticket.title, ticket.requester?.full_name,
@@ -186,6 +188,7 @@ export default function TicketsList() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
+                  aria-label="Rechercher un ticket"
                   placeholder="Nom, téléphone, SIM, ID, titre..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -218,6 +221,11 @@ export default function TicketsList() {
                   <SelectItem value="Critical">Critique</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Button type="button" variant={overdueOnly ? "default" : "outline"} aria-pressed={overdueOnly} onClick={() => setOverdueOnly(!overdueOnly)}>En retard SLA</Button>
+              <Button type="button" variant="ghost" onClick={() => { setSearchTerm(""); setStatusFilter("all"); setPriorityFilter("all"); setOverdueOnly(false); }}>Réinitialiser les filtres</Button>
+              <span className="text-sm text-muted-foreground" aria-live="polite">{filteredTickets.length} ticket(s) affiché(s)</span>
             </div>
           </CardContent>
         </Card>
@@ -262,8 +270,8 @@ export default function TicketsList() {
                       <div className="text-right text-sm text-muted-foreground">
                         <p>Créé le {new Date(ticket.created_at).toLocaleDateString("fr-FR")}</p>
                         {ticket.due_at && (
-                          <p className={new Date(ticket.due_at) < new Date() ? "text-accent font-semibold" : ""}>
-                            Échéance: {new Date(ticket.due_at).toLocaleDateString("fr-FR")}
+                          <p className={isOverdue(ticket) ? "text-destructive font-semibold" : ""}>
+                            {isOverdue(ticket) ? "En retard SLA — " : "Échéance : "}{new Date(ticket.due_at).toLocaleString("fr-FR")}
                           </p>
                         )}
                       </div>
