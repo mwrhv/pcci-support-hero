@@ -83,10 +83,10 @@ export default function DatabaseSettings() {
         description: "La base de données a été exportée et chiffrée avec succès.",
       });
       setExportPassword("");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Export error:", error);
       toast.error("Erreur lors de l'export", {
-        description: error.message,
+        description: error instanceof Error ? error.message : "Opération impossible",
       });
     } finally {
       setLoading(false);
@@ -129,10 +129,10 @@ export default function DatabaseSettings() {
       });
       setImportFile(null);
       setImportPassword("");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Import error:", error);
       toast.error("Erreur lors de l'import", {
-        description: error.message,
+        description: error instanceof Error ? error.message : "Opération impossible",
       });
     } finally {
       setLoading(false);
@@ -158,10 +158,10 @@ export default function DatabaseSettings() {
       });
       setShowResetDialog(false);
       setConfirmText("");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Reset error:", error);
       toast.error("Erreur lors de la réinitialisation", {
-        description: error.message,
+        description: error instanceof Error ? error.message : "Opération impossible",
       });
     } finally {
       setLoading(false);
