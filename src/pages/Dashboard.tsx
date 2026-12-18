@@ -39,6 +39,7 @@ export default function Dashboard() {
     }, "Chargement utilisateur");
 
     if (userError || !user) {
+      setMetricsFailed(true);
       showError(userError || new Error("Utilisateur non trouvé"));
       setLoading(false);
       return;
@@ -183,9 +184,9 @@ export default function Dashboard() {
       <Navbar />
       
       <div className="container mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-8">
+        <div className="flex flex-col xl:flex-row gap-5 xl:justify-between xl:items-center mb-8 rounded-2xl border bg-card p-5">
           <div>
-            <h1 className="text-3xl font-bold">Tableau de bord</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Tableau de bord</h1>
             <p className="text-muted-foreground mt-1">
               Bienvenue, <span dangerouslySetInnerHTML={{ __html: escapeHtml(profile?.full_name || '') }} />
             </p>
@@ -230,8 +231,8 @@ export default function Dashboard() {
           <>
             {/* Metrics Cards */}
             {metricsFailed && <p role="alert" className="mb-4 text-destructive">Les indicateurs sont indisponibles. Actualisez la page pour réessayer.</p>}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate("/tickets")}>
+            <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-5 gap-4 mb-8">
+          <Card className="rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate("/tickets")}>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">Tickets accessibles</CardTitle>
               <Ticket className="h-4 w-4 text-primary" />
@@ -241,7 +242,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate("/tickets?status=New")}>
+          <Card className="rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate("/tickets?status=New")}>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">Nouveaux</CardTitle>
               <Clock className="h-4 w-4 text-primary" />
@@ -251,7 +252,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate("/tickets?status=In_Progress")}>
+          <Card className="rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate("/tickets?status=In_Progress")}>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">En cours</CardTitle>
               <AlertTriangle className="h-4 w-4 text-warning" />
@@ -261,7 +262,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate("/tickets?status=Resolved")}>
+          <Card className="rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate("/tickets?status=Resolved")}>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">Résolus</CardTitle>
               <CheckCircle2 className="h-4 w-4 text-success" />
@@ -271,7 +272,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer border-accent" onClick={() => navigate("/tickets?overdue=true")}>
+          <Card className="rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer border-accent" onClick={() => navigate("/tickets?overdue=true")}>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">En retard SLA</CardTitle>
               <XCircle className="h-4 w-4 text-accent" />
