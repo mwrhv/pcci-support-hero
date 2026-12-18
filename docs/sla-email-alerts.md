@@ -1,0 +1,5 @@
+# Notifications SLA — recette uniquement
+Déployer la migration et la fonction sur un projet Supabase de recette. Configurer les secrets SLA_JOB_SECRET (aléatoire et long), RESEND_API_KEY, SLA_FROM_EMAIL (domaine vérifié) et SLA_ALERT_EMAIL (boîte interne autorisée). Ne jamais placer ces valeurs dans Vite ou Git.
+La fonction utilise un secret dédié dans Authorization; si le contrôle JWT de la passerelle est activé, adapter le déploiement pour cette fonction uniquement (--no-verify-jwt), en conservant impérativement le contrôle du secret dans le code.
+Tester un appel POST manuel avec le secret, puis configurer un ordonnanceur côté serveur après validation. Fréquence proposée: 5 minutes. Aucun ordonnanceur n'est activé par cette livraison.
+Limites: une tentative est réservée avant envoi; les échecs restent dans le journal avec sent_at NULL et nécessitent une réconciliation manuelle avant toute relance. La sélection des 500 plus anciennes échéances peut bloquer les suivantes; corriger ce point avant activation automatique. Vérifier la concurrence, les changements d'état et les permissions RLS en recette. Aucun contenu de ticket ni adresse personnelle n'est envoyé.
