@@ -82,14 +82,14 @@ export const Navbar = () => {
         <div className="flex h-16 items-center justify-between">
           <Link to="/" className="flex items-center space-x-3">
             <img src={pcciLogo} alt="PCCI Logo" className="h-8 w-8" />
-            <span className="text-xl font-bold">PCCI Help Desk</span>
+            <span className="text-sm sm:text-xl font-bold">PCCI Help Desk</span>
           </Link>
 
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <NativeStatusBadge />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                <Button aria-label="Menu utilisateur" variant="ghost" className="relative h-10 w-10 rounded-full">
                   <Avatar className="h-10 w-10 ring-2 ring-primary/20">
                     <AvatarImage src={profile?.avatar_url} />
                     <AvatarFallback className="bg-primary text-primary-foreground">
@@ -107,6 +107,8 @@ export const Navbar = () => {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate("/tickets")}><FileText className="mr-2 h-4 w-4" />Tickets</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/tickets?overdue=true")}><Clock className="mr-2 h-4 w-4" />En retard SLA</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/profile")}>
                   <User className="mr-2 h-4 w-4" />
                   Profil
@@ -134,6 +136,7 @@ export const Navbar = () => {
                 <DropdownMenuSeparator />
                 {isAdmin && (
                   <>
+                    <DropdownMenuItem onClick={() => navigate("/admin/sla")}><Clock className="mr-2 h-4 w-4" />Configuration SLA</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => navigate("/admin/users")}>
                       <Settings className="mr-2 h-4 w-4" />
                       Gestion des Utilisateurs
