@@ -92,7 +92,7 @@ export default function FichesDirectory() {
   // Fonction pour rechercher dans tous les champs d'une fiche
   const searchInAllFields = (fiche: Fiche, searchQuery: string): boolean => {
     const lowerQuery = searchQuery.toLowerCase();
-    const normalizedQuery = normalizePhoneNumber(searchQuery);
+    const normalizedQuery = /^[+\d\s().-]+$/.test(searchQuery.trim()) ? normalizePhoneNumber(searchQuery) : '';
     
     // Recherche par ID
     if (fiche.id.toLowerCase().includes(lowerQuery)) {
@@ -137,7 +137,7 @@ export default function FichesDirectory() {
           key.toLowerCase().includes('numero')
         ) {
           const normalizedValue = normalizePhoneNumber(String(value));
-          if (normalizedValue.includes(normalizedQuery)) {
+          if (normalizedQuery && normalizedValue.includes(normalizedQuery)) {
             return true;
           }
         }
@@ -146,7 +146,7 @@ export default function FichesDirectory() {
         const digitCount = String(value).replace(/\D/g, '').length;
         if (digitCount >= 7) { // Un numéro de téléphone a généralement au moins 7 chiffres
           const normalizedValue = normalizePhoneNumber(String(value));
-          if (normalizedValue.includes(normalizedQuery)) {
+          if (normalizedQuery && normalizedValue.includes(normalizedQuery)) {
             return true;
           }
         }
