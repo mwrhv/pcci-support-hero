@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -76,7 +76,11 @@ export const Navbar = () => {
       .slice(0, 2);
   };
 
+  const links = [{to:"/",label:"Tableau de bord"},{to:"/tickets",label:"Tickets"},{to:"/tickets/new",label:"Nouvelle demande"},{to:"/fiches",label:"Répertoire des fiches"},{to:"/workspace",label:"Espace technicien"},{to:"/reports",label:"Rapports et exports"}, ...(isAdmin ? [{to:"/admin/sla",label:"Configuration SLA"},{to:"/statistics",label:"Statistiques"},{to:"/admin/users",label:"Utilisateurs"},{to:"/admin/logs",label:"Audit"}] : [])];
   return (
+    <>
+    <aside aria-label="Navigation principale" className="hidden lg:flex fixed inset-y-0 left-0 w-60 z-40 flex-col bg-slate-950 text-slate-100 pt-20 px-3 overflow-y-auto"><p className="px-3 py-3 text-xs uppercase tracking-widest text-slate-400">Espace support</p>{links.map(link=><NavLink key={link.to} end to={link.to} className={({isActive})=>`rounded-lg px-3 py-3 text-sm font-medium ${isActive?"bg-blue-600 text-white":"hover:bg-slate-800"}`}>{link.label}</NavLink>)}<p className="mt-auto p-3 text-xs text-slate-400">PCCI Help Desk V2</p></aside>
+    <style>{`@media(min-width:1024px){body:has(aside[aria-label="Navigation principale"]) #root{padding-left:15rem}}`}</style>
     <nav className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
@@ -109,6 +113,8 @@ export const Navbar = () => {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => navigate("/tickets")}><FileText className="mr-2 h-4 w-4" />Tickets</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/tickets?overdue=true")}><Clock className="mr-2 h-4 w-4" />En retard SLA</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/workspace")}>Espace technicien</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/reports")}>Rapports et exports</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/profile")}>
                   <User className="mr-2 h-4 w-4" />
                   Profil
@@ -174,5 +180,6 @@ export const Navbar = () => {
         </div>
       </div>
     </nav>
+    </>
   );
 };
